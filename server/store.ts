@@ -654,6 +654,52 @@ export async function deleteCompilation(id: string): Promise<void> {
 // USERS
 // ============================================================
 
+export async function registerSupabaseUser(
+  name: string,
+  email: string,
+  password: string
+): Promise<{ id: string; email: string; name: string }> {
+  const sb = getSupabaseAdmin();
+  if (!sb) throw new Error('Supabase is not configured.');
+  const { data, error } = await sb.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { name },
+  });
+  if (error) {
+    if (error.message.toLowerCase().includes('already')) {
+      throw new Error('An account with this email already exists.');
+    }
+    throw new Error(error.message);
+  }
+  if (!data.user) throw new Error('Could not create user account.');
+  return {
+    id: data.user.id,
+    email: data.user.email || email,
+    name: String(data.user.user_metadata?.name || name),
+  };
+}
+
+export async function loginSupabaseUser(
+  email: string,
+  password: string
+): Promise<{ id: string; email: string; name: string }> {
+  const url = process.env.SUPABASE_URL?.trim();
+  const anonKey = process.env.SUPABASE_ANON_KEY?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !anonKey) throw new Error('Supabase is not configured.');
+  const sb = createClient(url, anonKey, { auth: { persistSession: false } });
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error || !data.user) {
+    throw new Error('Invalid email or password.');
+  }
+  return {
+    id: data.user.id,
+    email: data.user.email || email,
+    name: String(data.user.user_metadata?.name || email.split('@')[0]),
+  };
+}
+
 export async function createUser(input: { email: string; name: string; password_hash: string }): Promise<User> {
   const store = loadLocalStore();
   if (!store.users) store.users = [];

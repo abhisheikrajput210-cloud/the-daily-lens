@@ -31,6 +31,8 @@ import {
   upsertArticles,
   createUser,
   getUserByEmail,
+  registerSupabaseUser,
+  loginSupabaseUser,
   createUserNote,
   listUserNotes,
   getUserNoteById,
@@ -462,17 +464,28 @@ export function createApp() {
         res.status(400).json({ error: 'Password must be at least 6 characters.' });
         return;
       }
-      const existing = await getUserByEmail(email.trim());
+      const cleanEmail = email.trim().toLowerCase();
+      const cleanName = name.trim();
+
+      if (isSupabaseMode()) {
+        const user = await registerSupabaseUser(cleanName, cleanEmail, password);
+        const token = signUserToken({ userId: user.id, email: user.email, name: user.name });
+        res.status(201).json({ token, user });
+        return;
+      }
+
+      const existing = await getUserByEmail(cleanEmail);
       if (existing) {
         res.status(409).json({ error: 'An account with this email already exists.' });
         return;
       }
       const password_hash = await hashPassword(password);
-      const user = await createUser({ email: email.trim().toLowerCase(), name: name.trim(), password_hash });
+      const user = await createUser({ email: cleanEmail, name: cleanName, password_hash });
       const token = signUserToken({ userId: user.id, email: user.email, name: user.name });
       res.status(201).json({ token, user: { id: user.id, email: user.email, name: user.name } });
     } catch (err) {
-      res.status(400).json({ error: (err as Error).message });
+      const msg = (err as Error).message;
+      res.status(msg.includes('already exists') ? 409 : 400).json({ error: msg });
     }
   });
 
@@ -483,7 +496,16 @@ export function createApp() {
         res.status(400).json({ error: 'Email and password are required.' });
         return;
       }
-      const user = await getUserByEmail(email.trim());
+      const cleanEmail = email.trim().toLowerCase();
+
+      if (isSupabaseMode()) {
+        const user = await loginSupabaseUser(cleanEmail, password);
+        const token = signUserToken({ userId: user.id, email: user.email, name: user.name });
+        res.json({ token, user });
+        return;
+      }
+
+      const user = await getUserByEmail(cleanEmail);
       if (!user) {
         res.status(401).json({ error: 'Invalid email or password.' });
         return;
@@ -496,7 +518,7 @@ export function createApp() {
       const token = signUserToken({ userId: user.id, email: user.email, name: user.name });
       res.json({ token, user: { id: user.id, email: user.email, name: user.name } });
     } catch (err) {
-      res.status(400).json({ error: (err as Error).message });
+      res.status(401).json({ error: (err as Error).message });
     }
   });
 
