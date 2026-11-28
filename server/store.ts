@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -7,8 +7,8 @@ import type {
   MonthlyCompilation,
   NewsArticle,
   Subject,
-} from '../shared/types';
-import { SEED_COMPILATIONS, SEED_NOTES, SEED_SUBJECTS } from './mockData';
+} from '../shared/types.js';
+import { SEED_COMPILATIONS, SEED_NOTES, SEED_SUBJECTS } from './mockData.js';
 
 export interface User {
   id: string;

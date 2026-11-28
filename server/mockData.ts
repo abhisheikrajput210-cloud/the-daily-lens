@@ -1,5 +1,5 @@
-import type { CurrentAffairsNote, MonthlyCompilation, NewsArticle, Subject } from '../shared/types';
-import { DEFAULT_SUBJECTS } from '../shared/topics';
+﻿import type { CurrentAffairsNote, MonthlyCompilation, NewsArticle, Subject } from '../shared/types.js';
+import { DEFAULT_SUBJECTS } from '../shared/topics.js';
 
 const today = new Date().toISOString().slice(0, 10);
 const yesterdayDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
@@ -56,7 +56,7 @@ export const MOCK_GNEWS_ARTICLES: Omit<NewsArticle, 'id' | 'fetched_at' | 'creat
     description:
       'Indian Space Research Organisation engineers validated key autonomous rendezvous and docking algorithms required for future Bharatiya Antariksh Station missions.',
     content_preview:
-      'ISRO scientists at the Space Applications Centre successfully demonstrated autonomous relative navigation sensors in orbit, marking a milestone toward India’s planned orbital station... [250 chars limit]',
+      'ISRO scientists at the Space Applications Centre successfully demonstrated autonomous relative navigation sensors in orbit, marking a milestone toward Indiaâ€™s planned orbital station... [250 chars limit]',
     image_url: null,
     source_name: 'Press Information Bureau',
     source_url: 'https://pib.gov.in',

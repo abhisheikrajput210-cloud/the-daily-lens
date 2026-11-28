@@ -1,14 +1,14 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { requireAdmin, signDemoToken, type AuthenticatedRequest } from './auth';
-import { requireUser, optionalUser, signUserToken, hashPassword, comparePassword, type UserRequest } from './userAuth';
+import { requireAdmin, signDemoToken, type AuthenticatedRequest } from './auth.js';
+import { requireUser, optionalUser, signUserToken, hashPassword, comparePassword, type UserRequest } from './userAuth.js';
 import {
   fetchBatch50Articles,
   fetchFromGNewsTopHeadlines,
   getQuotaStatus,
   searchGNewsArticles,
-} from './gnews';
+} from './gnews.js';
 import {
   createCompilation,
   createNote,
@@ -37,9 +37,9 @@ import {
   updateUserNote,
   deleteUserNote,
   getSchedulerLogs,
-} from './store';
-import { generateNoteDraft } from './ai';
-import { runScheduledFetch } from './scheduler';
+} from './store.js';
+import { generateNoteDraft } from './ai.js';
+import { runScheduledFetch } from './scheduler.js';
 
 export function createApp() {
   const app = express();
@@ -560,7 +560,7 @@ export function createApp() {
   });
 
   // ============================================================
-  // USER NOTES (personal, private — requires user login)
+  // USER NOTES (personal, private â€” requires user login)
   // ============================================================
   app.get('/api/user/notes', requireUser as any, async (req: UserRequest, res) => {
     try {

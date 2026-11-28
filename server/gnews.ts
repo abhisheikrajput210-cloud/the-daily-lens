@@ -1,5 +1,5 @@
-import type { GNewsQuotaStatus, NewsArticle } from '../shared/types';
-import { MOCK_GNEWS_ARTICLES } from './mockData';
+﻿import type { GNewsQuotaStatus, NewsArticle } from '../shared/types.js';
+import { MOCK_GNEWS_ARTICLES } from './mockData.js';
 
 const GNEWS_BASE_URL = 'https://gnews.io/api/v4';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes

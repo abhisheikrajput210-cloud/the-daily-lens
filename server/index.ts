@@ -1,10 +1,10 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { createApp } from './app';
-import { startScheduler, runScheduledFetch } from './scheduler';
-import { listStoredArticles } from './store';
+import { createApp } from './app.js';
+import { startScheduler, runScheduledFetch } from './scheduler.js';
+import { listStoredArticles } from './store.js';
 
 const PORT = Number(process.env.PORT) || 5000;
 const app = createApp();
@@ -28,7 +28,7 @@ app.listen(PORT, async () => {
   try {
     const existing = await listStoredArticles({});
     if (existing.length < 30) {
-      console.log('[Startup] Article count low — running initial fetch...');
+      console.log('[Startup] Article count low â€” running initial fetch...');
       await runScheduledFetch('startup');
     }
   } catch (err) {

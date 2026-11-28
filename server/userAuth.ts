@@ -1,4 +1,4 @@
-/**
+﻿/**
  * User Authentication (separate from admin)
  * Handles public user registration, login, JWT verification
  */
@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
-import { createUser, getUserByEmail, getUserById } from './store';
+import { createUser, getUserByEmail, getUserById } from './store.js';
 
 const JWT_SECRET = process.env.USER_JWT_SECRET || 'newsadda-user-jwt-secret-dev';
 const JWT_EXPIRES = '30d';

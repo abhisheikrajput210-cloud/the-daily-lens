@@ -1,5 +1,5 @@
-import type { CurrentAffairsNote } from '../shared/types';
-import { EXAM_AI_SYSTEM_PROMPT } from '../shared/topics';
+﻿import type { CurrentAffairsNote } from '../shared/types.js';
+import { EXAM_AI_SYSTEM_PROMPT } from '../shared/topics.js';
 
 interface ArticleInput {
   title: string;
@@ -29,7 +29,7 @@ function buildTemplateDraft(article: ArticleInput): Partial<CurrentAffairsNote> 
     news_summary:
       preview && preview !== desc
         ? `${desc}\n\n${preview.replace(/\[\d+\s*chars\]/gi, '').trim()}`
-        : desc || 'Not available in the provided article preview. Please read the original source and summarize in 3–6 concise sentences.',
+        : desc || 'Not available in the provided article preview. Please read the original source and summarize in 3â€“6 concise sentences.',
     important_facts: facts,
     background: '',
     significance: '',
