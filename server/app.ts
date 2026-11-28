@@ -1,4 +1,4 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { requireAdmin, signDemoToken, type AuthenticatedRequest } from './auth.js';
@@ -658,6 +658,26 @@ export function createApp() {
       res.status(500).json({ error: (err as Error).message });
     }
   });
+
+  // ============================================================
+  // VERCEL CRON ENDPOINTS (6:00 AM IST & 6:00 PM IST)
+  // ============================================================
+  const handleVercelCron = async (req: express.Request, res: express.Response, label: string) => {
+    const cronSecret = process.env.CRON_SECRET?.trim();
+    if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
+      res.status(401).json({ error: 'Unauthorized cron request.' });
+      return;
+    }
+    try {
+      await runScheduledFetch(label);
+      res.json({ ok: true, label });
+    } catch (err) {
+      res.status(500).json({ error: (err as Error).message });
+    }
+  };
+
+  app.get('/api/cron/fetch-news', (req, res) => handleVercelCron(req, res, 'vercel-cron-06:00-IST'));
+  app.get('/api/cron/fetch-news-evening', (req, res) => handleVercelCron(req, res, 'vercel-cron-18:00-IST'));
 
   return app;
 }

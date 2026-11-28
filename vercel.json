@@ -2,5 +2,9 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "crons": [
+    { "path": "/api/cron/fetch-news", "schedule": "30 0 * * *" },
+    { "path": "/api/cron/fetch-news-evening", "schedule": "30 12 * * *" }
   ]
 }
