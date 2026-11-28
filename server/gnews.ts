@@ -1,4 +1,5 @@
 ﻿import type { GNewsQuotaStatus, NewsArticle } from '../shared/types.js';
+import { inferSubjectHint } from '../shared/topics.js';
 import { MOCK_GNEWS_ARTICLES } from './mockData.js';
 
 const GNEWS_BASE_URL = 'https://gnews.io/api/v4';
@@ -66,11 +67,13 @@ function mapGNewsItem(
 ): Omit<NewsArticle, 'id' | 'fetched_at' | 'created_at'> {
   const source = (item.source as Record<string, unknown>) || {};
   const articleUrl = normalizeUrl(String(item.url || ''));
+  const title = String(item.title || 'Untitled Article');
+  const description = String(item.description || '');
   return {
     gnews_article_id: item.id ? String(item.id) : articleUrl,
-    title: String(item.title || 'Untitled Article'),
-    description: String(item.description || ''),
-    content_preview: String(item.content || item.description || ''),
+    title,
+    description,
+    content_preview: String(item.content || description || ''),
     image_url: item.image ? String(item.image) : null,
     source_name: String(source.name || 'Unknown Source'),
     source_url: String(source.url || ''),
@@ -79,7 +82,7 @@ function mapGNewsItem(
     category: defaults.category,
     country: defaults.country,
     language: defaults.language,
-    subject_hint: defaults.subjectHint,
+    subject_hint: defaults.subjectHint || inferSubjectHint(title, description),
     saved_for_later: false,
   };
 }

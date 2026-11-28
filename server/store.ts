@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
@@ -9,6 +9,7 @@ import type {
   Subject,
 } from '../shared/types.js';
 import { SEED_COMPILATIONS, SEED_NOTES, SEED_SUBJECTS } from './mockData.js';
+import { inferSubjectHint } from '../shared/topics.js';
 
 export interface User {
   id: string;
@@ -256,7 +257,12 @@ export async function listStoredArticles(filters: {
 
   const istToday = getCurrentISTDateString();
 
-  return items.filter((a) => {
+  return items
+    .map((a) => ({
+      ...a,
+      subject_hint: a.subject_hint || inferSubjectHint(a.title, a.description),
+    }))
+    .filter((a) => {
     const pubIstDate = toISTDateString(a.published_at);
 
     if (filters.todayOnly && pubIstDate !== istToday) return false;
@@ -265,7 +271,7 @@ export async function listStoredArticles(filters: {
 
     if (filters.savedOnly && !a.saved_for_later) return false;
     if (filters.category && filters.category !== 'all' && a.category !== filters.category) return false;
-    if (filters.subject && filters.subject !== 'all' && a.subject_hint !== filters.subject) return false;
+    if (filters.subject && filters.subject !== 'all' && a.subject_hint?.toLowerCase() !== filters.subject.toLowerCase()) return false;
     if (filters.country && filters.country !== 'all' && a.country !== filters.country) return false;
     if (filters.source && !a.source_name.toLowerCase().includes(filters.source.toLowerCase())) return false;
     if (filters.date && pubIstDate !== filters.date) return false;

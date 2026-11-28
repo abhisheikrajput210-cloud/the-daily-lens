@@ -132,3 +132,31 @@ IMPORTANT INSTRUCTIONS:
 13. Include the original article source and URL.
 14. Do not automatically publish the generated notes.
 15. The generated content must remain editable by the administrator.`;
+
+
+/** Infer a UPSC subject from article title and description when no explicit subject_hint is set. */
+export function inferSubjectHint(title: string, description = ''): string {
+  const text = `${title} ${description}`.toLowerCase();
+  if (/\b(rbi|repo|bank|banks|banking|inflation|gdp|budget|economy|economic|rupee|sensex|nifty|stock|tax|gst|finance|fiscal|trade|tariff|export|import|sebi|loan)\b/.test(text)) {
+    return 'Economy';
+  }
+  if (/\b(climate|environment|pollution|wildlife|biodiversity|forest|tiger|national park|carbon|emission|green|renewable|solar|hydrogen|species|wetland)\b/.test(text)) {
+    return 'Environment';
+  }
+  if (/\b(isro|space|satellite|ai|artificial intelligence|tech|technology|cyber|quantum|nuclear|missile|defence|defense|drdo|science|robot|rocket|5g|6g)\b/.test(text)) {
+    return 'Science and Technology';
+  }
+  if (/\b(india.*us|india.*china|india.*russia|india.*eu|treaty|summit|diplomat|foreign|bilateral|un|nato|g20|brics|ukraine|pakistan|bangladesh|nepal|china|trump|global)\b/.test(text)) {
+    return 'International Relations';
+  }
+  if (/\b(heritage|monument|temple|museum|art|culture|classical|festival|literature|cinema|film|drama|music|dance|unesco|box office)\b/.test(text)) {
+    return 'Art and Culture';
+  }
+  if (/\b(monsoon|weather|cyclone|flood|earthquake|river|mountain|himalaya|geography|landslide|drought|rainfall|map)\b/.test(text)) {
+    return 'Geography';
+  }
+  if (/\b(education|health|hospital|women|child|children|poverty|social|tribal|welfare|scheme|marathon|sports|cricket|test match|medal|police)\b/.test(text)) {
+    return 'Social Issues';
+  }
+  return 'Polity and Governance';
+}
